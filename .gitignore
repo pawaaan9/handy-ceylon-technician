@@ -43,3 +43,9 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# This copy's connection to the real project, and the key that signs releases
+/config/live.json
+/android/key.properties
+*.jks
+*.keystore

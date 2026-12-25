@@ -1,0 +1,11 @@
+{
+  "API_URL": "http://127.0.0.1:3000",
+  "EMULATORS": "127.0.0.1:9099:8080:9199",
+  "FIREBASE_PROJECT_ID": "demo-handy-ceylon",
+  "FIREBASE_API_KEY": "A-not-a-real-key-for-the-emulators-0000",
+  "FIREBASE_SENDER_ID": "000000000000",
+  "FIREBASE_STORAGE_BUCKET": "demo-handy-ceylon.appspot.com",
+  "FIREBASE_ANDROID_APP_ID": "1:000000000000:android:0000000000000000000000",
+  "FIREBASE_IOS_APP_ID": "1:000000000000:ios:0000000000000000000000",
+  "IOS_BUNDLE_ID": "com.handyceylon.technician"
+}

@@ -1,0 +1,7 @@
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    # The analyzer in Flutter 3.38 stops with an error on files that use them beside async code.
+    use_null_aware_elements: false
+    unawaited_futures: true

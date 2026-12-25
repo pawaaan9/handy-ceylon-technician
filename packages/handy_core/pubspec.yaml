@@ -1,0 +1,61 @@
+name: handy_core
+description: What the Handy Ceylon customer and technician apps share.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.10.3
+  flutter: ">=3.38.0"
+
+dependencies:
+  cloud_firestore: ^7.1.0
+  file_picker: ^13.6.0
+  firebase_auth: ^7.0.1
+  firebase_core: ^5.1.0
+  firebase_storage: ^14.0.1
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_svg: ^2.3.0
+  http: ^1.7.0
+  image_picker: ^1.2.3
+  lucide_icons_flutter: ^4.0.5
+  open_filex: ^5.0.0
+  path_provider: ^2.1.6
+  shared_preferences: ^2.5.5
+  url_launcher: ^6.3.2
+  webview_flutter: ^4.14.1
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  assets:
+    - assets/i18n/
+    - assets/images/
+    - assets/fonts/OFL-Sora.txt
+    - assets/fonts/OFL-NotoSerifSinhala.txt
+    - assets/fonts/OFL-NotoSansTamil.txt
+  fonts:
+    - family: Sora
+      fonts:
+        - { asset: assets/fonts/Sora-400.ttf, weight: 400 }
+        - { asset: assets/fonts/Sora-500.ttf, weight: 500 }
+        - { asset: assets/fonts/Sora-600.ttf, weight: 600 }
+        - { asset: assets/fonts/Sora-700.ttf, weight: 700 }
+        - { asset: assets/fonts/Sora-800.ttf, weight: 800 }
+    - family: NotoSerifSinhala
+      fonts:
+        - { asset: assets/fonts/NotoSerifSinhala-400.ttf, weight: 400 }
+        - { asset: assets/fonts/NotoSerifSinhala-500.ttf, weight: 500 }
+        - { asset: assets/fonts/NotoSerifSinhala-600.ttf, weight: 600 }
+        - { asset: assets/fonts/NotoSerifSinhala-700.ttf, weight: 700 }
+    - family: NotoSansTamil
+      fonts:
+        - { asset: assets/fonts/NotoSansTamil-400.ttf, weight: 400 }
+        - { asset: assets/fonts/NotoSansTamil-500.ttf, weight: 500 }
+        - { asset: assets/fonts/NotoSansTamil-600.ttf, weight: 600 }
+        - { asset: assets/fonts/NotoSansTamil-700.ttf, weight: 700 }
