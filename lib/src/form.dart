@@ -71,11 +71,12 @@ class _FormScreenState extends State<FormScreen> {
 
 /// Several of a list, such as the districts someone travels to.
 class ManyChips extends StatelessWidget {
-  const ManyChips({super.key, required this.label, required this.choices, required this.chosen, required this.onChanged, this.hint, this.error, this.bottom = 18});
+  const ManyChips({super.key, required this.label, required this.choices, required this.chosen, required this.onChanged, this.iconOf, this.hint, this.error, this.bottom = 18});
   final String label;
   final List<Choice<String>> choices;
   final Set<String> chosen;
   final ValueChanged<Set<String>> onChanged;
+  final IconData Function(String value)? iconOf;
   final String? hint, error;
   final double bottom;
 
@@ -86,7 +87,7 @@ class ManyChips extends StatelessWidget {
         error: error,
         answer: (chosen.toList()..sort()).join(','),
         bottom: bottom,
-        child: Chips<String>(soft: true, choices: choices, chosen: chosen, onTap: (v) => onChanged(chosen.contains(v) ? ({...chosen}..remove(v)) : {...chosen, v})),
+        child: Chips<String>(soft: true, iconOf: iconOf, choices: choices, chosen: chosen, onTap: (v) => onChanged(chosen.contains(v) ? ({...chosen}..remove(v)) : {...chosen, v})),
       );
 }
 

@@ -151,7 +151,7 @@ typedef Choice<T> = ({T value, String label});
 
 /// Rounded choices that wrap onto more lines. The chosen one is filled and ticked.
 class Chips<T> extends StatelessWidget {
-  const Chips({super.key, required this.choices, required this.chosen, required this.onTap, this.scroll = false, this.soft = false});
+  const Chips({super.key, required this.choices, required this.chosen, required this.onTap, this.scroll = false, this.soft = false, this.iconOf});
   final List<Choice<T>> choices;
   final Set<T> chosen;
   final ValueChanged<T> onTap;
@@ -162,9 +162,12 @@ class Chips<T> extends StatelessWidget {
   /// Quieter, for lists where most of the choices may be on at once.
   final bool soft;
 
+  /// A picture for each choice; a tick takes its place when it is chosen.
+  final IconData Function(T value)? iconOf;
+
   @override
   Widget build(BuildContext context) {
-    final chips = [for (final choice in choices) PickChip(choice.label, soft: soft, on: chosen.contains(choice.value), onTap: () => onTap(choice.value))];
+    final chips = [for (final choice in choices) PickChip(choice.label, icon: iconOf?.call(choice.value), soft: soft, on: chosen.contains(choice.value), onTap: () => onTap(choice.value))];
     if (!scroll) return Wrap(spacing: 8, runSpacing: 8, children: chips);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,

@@ -405,6 +405,7 @@ class _ApplicationFormState extends State<ApplicationForm> {
           label: t('Services you offer'),
           error: _errors['serviceCategoryIds'],
           choices: [for (final c in catalogue.categories) (value: c.str('id'), label: t(c.str('name')))],
+          iconOf: (id) => categoryIcon(catalogue.category(id)?.maybe('icon')),
           chosen: _services,
           onChanged: (v) => setState(() {
             _services = v;

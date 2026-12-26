@@ -252,6 +252,7 @@ class _ServicesFormState extends State<ServicesForm> {
             label: t('Service categories'),
             hint: t('You receive requests in these categories only.'),
             choices: [for (final c in catalogue.categories) (value: c.str('id'), label: t(c.str('name')))],
+            iconOf: (id) => categoryIcon(catalogue.category(id)?.maybe('icon')),
             chosen: _categories,
             error: error('categoryIds'),
             onChanged: (v) => setState(() => _categories = v),
