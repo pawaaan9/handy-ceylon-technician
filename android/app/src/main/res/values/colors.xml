@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="launch_background">#063F3F</color>
+    <color name="icon_background">#FFFFFF</color>
+    <!-- The app's own background (HandyColors), light here and dark in values-night. -->
+    <color name="launch_background">#FCFEFF</color>
 </resources>

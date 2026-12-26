@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,7 +13,7 @@ import 'base/config.dart';
 import 'base/theme.dart';
 import 'screens/chat.dart';
 import 'screens/sign_in.dart';
-import 'widgets/basics.dart';
+import 'widgets/logo.dart';
 
 /// Starts either app.
 Future<void> runHandyApp({required AppKind kind, required WidgetBuilder welcome, required WidgetBuilder home, required Widget? Function(String link) pageFor}) async {
@@ -129,13 +130,14 @@ class _HandyRootState extends State<HandyRoot> {
 class _Splash extends StatelessWidget {
   const _Splash();
   @override
-  Widget build(BuildContext context) => ColoredBox(
-        color: context.c.brand,
-        child: Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            HandyMark(size: 84, back: Colors.white, front: HandyColors.light.brand),
-            const SizedBox(height: 28),
-            const SizedBox.square(dimension: 26, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)),
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: statusBar(onColour: false, dark: context.isDark),
+        child: ColoredBox(
+          color: context.c.background,
+          // The logo is in the middle, where the phone's own start screen shows it.
+          child: Stack(fit: StackFit.expand, children: [
+            Center(child: HandyMark(height: context.app.isCustomer ? 124 : 150)),
+            Center(child: Transform.translate(offset: const Offset(0, 122), child: SizedBox.square(dimension: 26, child: CircularProgressIndicator(strokeWidth: 2.5, color: context.c.primary)))),
           ]),
         ),
       );

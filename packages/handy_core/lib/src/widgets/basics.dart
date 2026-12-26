@@ -477,38 +477,6 @@ class StepBar extends StatelessWidget {
       ]);
 }
 
-/// The Handy Ceylon mark: a house whose walls are an H.
-class HandyMark extends StatelessWidget {
-  const HandyMark({super.key, this.size = 36, this.back, this.front});
-  final double size;
-  final Color? back, front;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(dimension: size, child: CustomPaint(painter: _Mark(back ?? context.c.brand, front ?? Colors.white)));
-}
-
-class _Mark extends CustomPainter {
-  const _Mark(this.back, this.front);
-  final Color back, front;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 32);
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 32, 32), const Radius.circular(8)), Paint()..color = back);
-    final line = Paint()
-      ..color = front
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.25
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    canvas.drawPath(Path()..moveTo(7.5, 14.5)..lineTo(16, 8)..lineTo(24.5, 14.5), line);
-    canvas.drawPath(Path()..moveTo(11.5, 15)..lineTo(11.5, 24)..moveTo(20.5, 15)..lineTo(20.5, 24)..moveTo(11.5, 19.5)..lineTo(20.5, 19.5), line);
-  }
-
-  @override
-  bool shouldRepaint(_Mark old) => old.back != back || old.front != front;
-}
-
 /// Says something at the bottom of the screen for a moment.
 void say(BuildContext context, String message, {String? action, VoidCallback? onAction}) {
   final messenger = ScaffoldMessenger.maybeOf(context);

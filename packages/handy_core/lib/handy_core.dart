@@ -23,6 +23,7 @@ export 'src/widgets/ask.dart';
 export 'src/widgets/basics.dart';
 export 'src/widgets/fields.dart';
 export 'src/widgets/loading.dart';
+export 'src/widgets/logo.dart';
 export 'src/widgets/media.dart';
 export 'src/widgets/pages.dart';
 export 'src/widgets/rich.dart';

@@ -13,6 +13,7 @@ import '../base/translator.dart';
 import '../widgets/ask.dart';
 import '../widgets/basics.dart';
 import '../widgets/fields.dart';
+import '../widgets/logo.dart';
 import '../widgets/pages.dart';
 import '../widgets/rich.dart';
 
@@ -51,10 +52,9 @@ class WelcomeScreen extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(28, 18, 16, 0),
                       child: Row(children: [
-                        HandyMark(size: 38, back: Colors.white, front: HandyColors.light.brand),
+                        HandyMark(height: context.app.isCustomer ? 42 : 86, onColour: true),
                         const SizedBox(width: 11),
-                        Text('Handy Ceylon', style: context.text.titleLarge!.copyWith(color: Colors.white)),
-                        const Spacer(),
+                        Expanded(child: Text('Handy Ceylon', style: context.text.titleLarge!.copyWith(color: Colors.white))),
                         const LanguageButton(onColour: true),
                       ]),
                     ),
@@ -135,7 +135,7 @@ class _Entry extends StatelessWidget {
             if (Navigator.of(context).canPop())
               Transform.translate(offset: const Offset(-10, 0), child: RoundButton(LucideIcons.chevronLeft, label: context.t('Back'), front: Colors.white, onPressed: () => Navigator.maybePop(context)))
             else
-              Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: HandyMark(back: Colors.white, front: HandyColors.light.brand)),
+              Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: HandyMark(height: context.app.isCustomer ? 38 : 86, onColour: true)),
             const Spacer(),
             const LanguageButton(onColour: true),
           ]),

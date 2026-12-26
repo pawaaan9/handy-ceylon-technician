@@ -56,7 +56,7 @@ class _PagesState extends State<_Pages> {
   }
 }
 
-/// The house of our logo stands on the open tab, and the bar's edge is raised around its roof.
+/// A small house stands on the open tab, and the bar's edge is raised around its roof.
 /// Moving to another tab, it ducks into the bar, goes along it and comes up again.
 class TabsBar extends StatefulWidget {
   const TabsBar({super.key, required this.items, required this.current, required this.onTap});

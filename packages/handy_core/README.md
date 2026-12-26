@@ -8,6 +8,8 @@ job both show, and talking to the website.
 - `lib/handy_core.dart`: everything the apps use.
 - `lib/testing.dart`: stand-ins for Firebase and the website, for tests only.
 - `lib/src/base/outbox.dart`: messages on their way. They show at once, keep their order, and are tried again without a connection.
-- `lib/src/widgets/tabs.dart`: the bar at the bottom, with the house of our logo on the open tab.
+- `lib/src/widgets/tabs.dart`: the bar at the bottom, with a small house on the open tab.
+- `lib/src/widgets/logo.dart`: the shield, with "technician." below it in the technician app. The icons and start screens in both apps' `android`
+  and `ios` folders show the same logo: change them together.
 - `assets/i18n`: the website's dictionaries, word for word. English is the text in the code.
 - `assets/fonts`: Sora, Noto Serif Sinhala and Noto Sans Tamil, as on the website, under the SIL Open Font License.

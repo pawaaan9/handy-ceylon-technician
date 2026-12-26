@@ -15,7 +15,7 @@ class ApplyPage extends StatelessWidget {
       backdrop: const Streets(),
       top: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          HandyMark(size: 38, back: Colors.white, front: HandyColors.light.brand),
+          const HandyMark(height: 86, onColour: true),
           const SizedBox(width: 11),
           Expanded(child: Text('Handy Ceylon', style: context.text.titleLarge!.copyWith(color: Colors.white))),
           const LanguageButton(onColour: true),
