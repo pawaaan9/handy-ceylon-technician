@@ -47,8 +47,8 @@ class Api {
     return {'Accept-Language': language(), if (idToken != null) 'Authorization': 'Bearer $idToken'};
   }
 
-  /// Things the app does by itself, not the person.
-  static const _quiet = {'startSession', 'setLanguage', 'markNotificationsRead', 'markConversationRead'};
+  /// Things the app does by itself, and those that bring the person no news.
+  static const _quiet = {'startSession', 'setLanguage', 'markNotificationsRead', 'markConversationRead', 'sendMessage'};
   int _acting = 0;
   DateTime? _acted;
 

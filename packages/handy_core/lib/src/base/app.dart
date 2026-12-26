@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'backend.dart';
 import 'catalogue.dart';
 import 'config.dart';
 import 'json.dart';
+import 'outbox.dart';
 import 'translator.dart';
 
 enum Stage {
@@ -32,6 +34,7 @@ class HandyApp extends ChangeNotifier {
       : _words = words ?? Translator.load {
     this.api = api ?? Api(config: config, token: backend.token, language: () => lang.name, offline: () => t('Network error. Check your connection and try again.'));
     this.api.onSignedOut = (message) => signOut(notice: message);
+    outbox.onAccepted = (m) => watching == m.chat ? null : changed();
   }
 
   final AppKind kind;
@@ -40,6 +43,9 @@ class HandyApp extends ChangeNotifier {
   final SharedPreferences prefs;
   late final Api api;
   final Future<Translator> Function(Lang) _words;
+
+  /// Messages this person wrote that aren't in their conversation yet.
+  late final Outbox outbox = Outbox(act: (name, values) => api.act(name, values), uid: () => backend.uid);
 
   /// The screen for one of the website's addresses, such as a notification's "/customer/bookings/ID".
   Widget? Function(String link)? pageFor;
@@ -113,8 +119,10 @@ class HandyApp extends ChangeNotifier {
 
   Future<void> signOut({String? notice}) async {
     await _live?.cancel();
+    _again?.cancel();
     _live = null;
     notices = null;
+    outbox.clear();
     _newest = null;
     user = const {};
     applicationStatus = null;
@@ -170,12 +178,24 @@ class HandyApp extends ChangeNotifier {
   List<Notice>? notices;
   int _serverUnread = 0;
   int get unread => notices == null ? _serverUnread : notices!.where((n) => !_isWatched(n)).length;
-  bool hasUnread(String conversationId) => notices?.any((n) => n.type == 'message' && n.entityId == conversationId) ?? false;
+  bool hasUnread(String conversationId) => unreadIn(conversationId) > 0;
+  int unreadIn(String conversationId) => notices?.where((n) => n.type == 'message' && n.entityId == conversationId).firstOrNull?.count ?? 0;
   int get unreadChats => {for (final n in notices ?? const <Notice>[]) if (n.type == 'message' && !_isWatched(n)) n.entityId}.length;
 
   /// The conversation on screen: its messages aren't news.
   String? watching;
   bool _isWatched(Notice n) => n.type == 'message' && n.entityId != null && n.entityId == watching;
+
+  /// The person has seen this conversation. Here it counts at once, without waiting for the website.
+  Future<void> readChat(String conversationId) async {
+    final before = notices;
+    final after = notices = before?.where((n) => n.type != 'message' || n.entityId != conversationId).toList();
+    if (before?.length != after?.length) notifyListeners();
+    final answer = await api.act('markConversationRead', {'conversationId': conversationId});
+    if (answer.ok || !identical(notices, after) || before?.length == after?.length) return;
+    notices = before;
+    notifyListeners();
+  }
 
   /// New notifications while the app is open, for a banner.
   final StreamController<List<Notice>> _arrivals = StreamController.broadcast();
@@ -183,12 +203,16 @@ class HandyApp extends ChangeNotifier {
 
   StreamSubscription<List<Notice>>? _live;
   DateTime? _newest;
+  Timer? _again;
+  int _misses = 0;
 
   void _listen() {
     final uid = backend.uid;
     _live?.cancel();
+    _again?.cancel();
     if (uid == null || user.maybe('role') == null) return;
     _live = backend.notices(uid).listen((list) {
+      _misses = 0;
       final since = _newest;
       for (final n in list) {
         if (_newest == null || n.at.isAfter(_newest!)) _newest = n.at;
@@ -210,12 +234,19 @@ class HandyApp extends ChangeNotifier {
       debugPrint('[news] live updates stopped: $error');
       notices = null;
       notifyListeners();
+      // A stream that failed stays silent, so a new one is started.
+      _again = Timer(Duration(seconds: const [3, 10, 30, 60][math.min(_misses++, 3)]), () {
+        _listen();
+        changed();
+      });
     });
   }
 
   @override
   void dispose() {
     _live?.cancel();
+    _again?.cancel();
+    outbox.dispose();
     _arrivals.close();
     news.dispose();
     super.dispose();

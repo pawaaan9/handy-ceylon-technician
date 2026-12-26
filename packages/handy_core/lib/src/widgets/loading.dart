@@ -89,7 +89,8 @@ class _LoadedState extends State<Loaded> with Refreshing {
         _failure = null;
       } else {
         _failure = answer;
-        if (answer.code != 'offline') _shown = null;
+        // What is on screen stays, unless it isn't this person's to see any more.
+        if (const {'not_found', 'wrong_role', 'signed_out'}.contains(answer.code)) _shown = null;
       }
     });
     if (_shown != null && _failure != null) say(context, _failure!.error ?? '');

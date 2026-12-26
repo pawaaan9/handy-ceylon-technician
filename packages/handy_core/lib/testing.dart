@@ -26,6 +26,9 @@ class StandInBackend implements Backend {
   final StreamController<List<Notice>> news = StreamController.broadcast();
   final StreamController<List<Json>> chat = StreamController.broadcast();
 
+  /// How many messages were asked for, each time a conversation was listened to.
+  final List<int> listened = [];
+
   @override
   Future<String?> token({bool fresh = false}) async => uid == null ? null : 'token-of-$uid';
   @override
@@ -52,7 +55,10 @@ class StandInBackend implements Backend {
   @override
   Stream<List<Notice>> notices(String uid) => news.stream;
   @override
-  Stream<List<Json>> messages(String conversationId) => chat.stream;
+  Stream<List<Json>> messages(String conversationId, {int limit = 50}) {
+    listened.add(limit);
+    return chat.stream;
+  }
 }
 
 /// The website's answers, as recorded: `{"session": …, "screens": {"technician/job?id=…": …}}`.
@@ -71,6 +77,9 @@ class StandInSite {
   /// What an action gives back, for those that give something back.
   final Map<String, Json> gives = {};
 
+  /// Holds back the answer to an action until this completes.
+  Future<void>? slow;
+
   /// As if there were no connection.
   bool offline = false;
 
@@ -83,6 +92,7 @@ class StandInSite {
       final values = request.body.isEmpty ? null : jsonDecode(request.body);
       if (name == 'startSession') return say({'ok': true, 'data': session});
       done.add((name: name, values: values));
+      if (slow != null) await slow;
       return refuse.containsKey(name) ? say({'ok': false, 'error': refuse[name]}, 400) : say({'ok': true, 'data': gives[name]});
     }
     final query = request.url.query;

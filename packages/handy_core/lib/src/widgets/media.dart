@@ -344,13 +344,16 @@ class _Dashes extends CustomPainter {
 
 /// A picture that opens large when tapped. Those behind the website's own addresses are asked for with the person's token.
 class Picture extends StatefulWidget {
-  const Picture(this.address, {super.key, this.size = 96, this.name = '', this.gallery, this.large = false});
+  const Picture(this.address, {super.key, this.size = 96, this.name = '', this.gallery, this.large = false, this.meanwhile});
   final String address, name;
   final double size;
 
   /// The other pictures beside it, to swipe through.
   final List<String>? gallery;
   final bool large;
+
+  /// The same picture on this phone, shown until the website's arrives.
+  final File? meanwhile;
   @override
   State<Picture> createState() => _PictureState();
 }
@@ -367,7 +370,8 @@ class _PictureState extends State<Picture> {
 
   @override
   Widget build(BuildContext context) {
-    final waiting = ColoredBox(color: widget.large ? Colors.black : context.c.muted);
+    final blank = ColoredBox(color: widget.large ? Colors.black : context.c.muted);
+    final waiting = widget.meanwhile == null ? blank : Image.file(widget.meanwhile!, fit: BoxFit.cover, cacheWidth: (widget.size * 3).round(), errorBuilder: (_, _, _) => blank);
     final image = _own && _headers == null
         ? waiting
         : Image.network(
@@ -411,17 +415,20 @@ class PictureViewer extends StatelessWidget {
 
 /// Files that came with a message, a support case or finished work: pictures as tiles, documents by name.
 class FilesView extends StatelessWidget {
-  const FilesView(this.files, {super.key, this.size = 96});
+  const FilesView(this.files, {super.key, this.size = 96, this.meanwhile = const []});
   final List<Json> files;
   final double size;
+
+  /// The same files on this phone, in the same order.
+  final List<File> meanwhile;
 
   @override
   Widget build(BuildContext context) {
     final pictures = [for (final f in files) if (f.str('contentType').startsWith('image/')) f.str('href')];
     return Wrap(spacing: 8, runSpacing: 8, children: [
-      for (final f in files)
+      for (final (i, f) in files.indexed)
         if (f.str('contentType').startsWith('image/'))
-          Picture(f.str('href'), size: size, name: f.str('name'), gallery: pictures)
+          Picture(f.str('href'), size: size, name: f.str('name'), gallery: pictures, meanwhile: meanwhile.elementAtOrNull(i))
         else
           FileButton(name: f.str('name'), detail: formatBytes(f.whole('sizeBytes')), href: f.str('href')),
     ]);

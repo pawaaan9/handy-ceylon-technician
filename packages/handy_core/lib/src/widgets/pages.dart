@@ -21,9 +21,12 @@ class Centered extends StatelessWidget {
 
 /// Pages behind the main ones: back, a centred title with a line under it, and room for one main button at the bottom.
 class SubPage extends StatelessWidget {
-  const SubPage({super.key, required this.title, this.subtitle, required this.body, this.bottom, this.actions = const [], this.close = false, this.onBack});
+  const SubPage({super.key, required this.title, this.subtitle, required this.body, this.bottom, this.actions = const [], this.close = false, this.onBack, this.face});
   final String title;
   final String? subtitle;
+
+  /// Who the page is about, before the title.
+  final Widget? face;
   final Widget body;
   final Widget? bottom;
   final List<Widget> actions;
@@ -43,14 +46,20 @@ class SubPage extends StatelessWidget {
           backgroundColor: c.background,
           surfaceTintColor: Colors.transparent,
           scrolledUnderElevation: 0,
-          centerTitle: true,
+          centerTitle: face == null,
           automaticallyImplyLeading: false,
           leading: Navigator.of(context).canPop() || onBack != null
               ? RoundButton(close ? LucideIcons.x : LucideIcons.chevronLeft, label: context.t(close ? 'Close' : 'Back'), onPressed: onBack ?? () => Navigator.of(context).maybePop())
               : null,
-          title: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(title, style: context.text.titleMedium!.copyWith(fontSize: 16.5), maxLines: 1, overflow: TextOverflow.ellipsis),
-            if (subtitle != null) Text(subtitle!, style: context.text.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+          titleSpacing: face == null ? null : 4,
+          title: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (face != null) Padding(padding: const EdgeInsets.only(right: 10), child: face),
+            Flexible(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: face == null ? CrossAxisAlignment.center : CrossAxisAlignment.start, children: [
+                Text(title, style: context.text.titleMedium!.copyWith(fontSize: 16.5), maxLines: 1, overflow: TextOverflow.ellipsis),
+                if (subtitle != null) Text(subtitle!, style: context.text.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ]),
+            ),
           ]),
           actions: [...actions, const SizedBox(width: 6)],
           shape: Border(bottom: BorderSide(color: c.border)),
@@ -293,106 +302,6 @@ class Headline extends StatelessWidget {
     return Semantics(
       header: true,
       child: Text.rich(TextSpan(text: '$start${breakLine ? '\n' : ' '}', children: [TextSpan(text: end, style: TextStyle(color: context.c.highlight))]), style: style),
-    );
-  }
-}
-
-typedef TabItem = ({IconData icon, String label, int badge});
-
-/// Home, Requests, Messages, Account: a pill marks the one that's open.
-class TabsBar extends StatelessWidget {
-  const TabsBar({super.key, required this.items, required this.current, required this.onTap});
-  final List<TabItem> items;
-  final int current;
-  final ValueChanged<int> onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.c;
-    return DecoratedBox(
-      decoration: BoxDecoration(color: c.card, border: Border(top: BorderSide(color: c.border))),
-      child: SafeArea(
-        top: false,
-        child: Centered(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final (i, item) in items.indexed)
-                  Expanded(
-                    child: Semantics(
-                      selected: i == current,
-                      button: true,
-                      label: item.badge > 0 ? '${item.label}, ${context.tn(item.badge, '{n} new', '{n} new')}' : item.label,
-                      excludeSemantics: true,
-                      child: InkResponse(
-                        onTap: () => onTap(i),
-                        radius: 44,
-                        child: Column(mainAxisSize: MainAxisSize.min, children: [
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 220),
-                            curve: Curves.easeOut,
-                            width: i == current ? 60 : 44,
-                            height: 32,
-                            decoration: BoxDecoration(color: i == current ? c.accent : c.accent.withValues(alpha: 0), borderRadius: BorderRadius.circular(16)),
-                            child: Center(
-                              child: Badge(
-                                isLabelVisible: item.badge > 0,
-                                label: Text(item.badge > 99 ? '99+' : '${item.badge}'),
-                                backgroundColor: c.urgent,
-                                textColor: c.onUrgent,
-                                child: Icon(item.icon, size: 21, color: i == current ? toneOf(context, Tone.brand).text : c.mutedForeground),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          // Always whole: a long word in Sinhala or Tamil gets smaller instead of breaking.
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 2),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                item.label,
-                                maxLines: 1,
-                                style: context.text.labelSmall!.copyWith(height: 1.2, color: i == current ? toneOf(context, Tone.brand).text : c.mutedForeground),
-                              ),
-                            ),
-                          ),
-                        ]),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The tabs' pages. Each is built when first opened and keeps its place; only the open one refreshes itself.
-class TabPages extends StatefulWidget {
-  const TabPages({super.key, required this.current, required this.pages});
-  final int current;
-  final List<WidgetBuilder> pages;
-  @override
-  State<TabPages> createState() => _TabPagesState();
-}
-
-class _TabPagesState extends State<TabPages> {
-  final _opened = <int>{};
-
-  @override
-  Widget build(BuildContext context) {
-    _opened.add(widget.current);
-    return IndexedStack(
-      index: widget.current,
-      children: [
-        for (var i = 0; i < widget.pages.length; i++)
-          TickerMode(enabled: i == widget.current, child: _opened.contains(i) ? Builder(builder: widget.pages[i]) : const SizedBox.shrink()),
-      ],
     );
   }
 }

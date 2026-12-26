@@ -137,6 +137,7 @@ class _AskSheetState extends State<_AskSheet> {
 
   Future<void> _send() async {
     if (_files.values.any((u) => u.busy)) return say(context, context.appNow.t('Wait for your files to finish uploading.'));
+    if (_files.values.any((u) => u.failed)) return say(context, context.appNow.t("Some files didn't upload. Try them again or remove them."));
     setState(() {
       _busy = true;
       _error = null;

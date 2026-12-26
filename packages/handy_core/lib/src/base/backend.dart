@@ -12,10 +12,13 @@ import 'json.dart';
 
 /// An unread notification, as it arrives.
 class Notice {
-  const Notice({required this.id, required this.type, required this.title, required this.body, required this.link, required this.entityId, required this.at});
+  const Notice({required this.id, required this.type, required this.title, required this.body, required this.link, required this.entityId, required this.at, this.count = 1});
   final String id, type, title, body;
   final String? link, entityId;
   final DateTime at;
+
+  /// How many things it stands for: one notification for all the unread messages of a conversation.
+  final int count;
 }
 
 /// Why signing in failed, in English: the key of its translation.
@@ -48,7 +51,7 @@ abstract class Backend {
   Stream<List<Notice>> notices(String uid);
 
   /// A conversation's latest messages, newest first.
-  Stream<List<Json>> messages(String conversationId);
+  Stream<List<Json>> messages(String conversationId, {int limit = 50});
 }
 
 class FirebaseBackend implements Backend {
@@ -180,14 +183,15 @@ class FirebaseBackend implements Backend {
                 link: d.data()['link'] as String?,
                 entityId: d.data()['entityId'] as String?,
                 at: _time(d.data()['createdAt']),
+                count: (d.data()['count'] as num?)?.toInt() ?? 1,
               ),
           ]);
 
   @override
-  Stream<List<Json>> messages(String conversationId) => _db
+  Stream<List<Json>> messages(String conversationId, {int limit = 50}) => _db
       .collection('conversations/$conversationId/messages')
       .orderBy('createdAt', descending: true)
-      .limit(50)
+      .limit(limit)
       .snapshots()
       .where((s) => !s.metadata.isFromCache)
       .map((s) => [
